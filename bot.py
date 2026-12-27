@@ -181,8 +181,21 @@ def fetch_closes(coin: str, minutes: int = 180) -> list[float]:
     return closes
 
 
-def fmt_qty(qty: float) -> str:
-    return f"{abs(qty):.6f}".rstrip("0").rstrip(".") or "0"
+QTY_INCREMENT = {"BTC-PERP.HYPERLIQUID": 0.00001,
+                 "ETH-PERP.HYPERLIQUID": 0.0001}
+
+
+def fmt_qty(qty: float, symbol: str = PROBE_SYMBOL) -> str:
+    """Floor a quantity to the venue's step for the symbol.
+
+    predicted.gg refuses off-step quantities (BTC perp steps 0.00001,
+    ETH perp 0.0001), so every order quantity is floored to the step
+    before it leaves; a full close already sits on the step.
+    """
+    step = QTY_INCREMENT.get(symbol, 0.00001)
+    floored = math.floor(abs(qty) / step + 1e-9) * step
+    decimals = max(0, -int(math.floor(math.log10(step))))
+    return f"{floored:.{decimals}f}".rstrip("0").rstrip(".") or "0"
 
 
 class State:
@@ -242,7 +255,7 @@ class Bot:
             "asset_class": "crypto",
             "side": side,
             "type": "market",
-            "qty": fmt_qty(qty),
+            "qty": fmt_qty(qty, symbol),
             "time_in_force": "gtc",
         }
         self.state.save()  # persist the counter before the order leaves
@@ -391,10 +404,14 @@ class Bot:
             scale = vol_scale(series)
             qty = equity * PER_SYMBOL_FRAC * scale / price
             side = "buy" if signal > 0 else "sell"
-            order = self.place(symbol, side, qty,
-                               f"EMA momentum {'long' if signal > 0 else 'short'} "
-                               f"~{PER_SYMBOL_FRAC * scale:.1%} equity "
-                               f"(vol scale {scale:.2f})")
+            try:
+                order = self.place(symbol, side, qty,
+                                   f"EMA momentum {'long' if signal > 0 else 'short'} "
+                                   f"~{PER_SYMBOL_FRAC * scale:.1%} equity "
+                                   f"(vol scale {scale:.2f})")
+            except Exception as exc:  # one refusal must not block the other leg
+                log(f"entry refused {symbol}: {exc}")
+                continue
             self.state.entries[symbol] = {
                 "opened_at": now.isoformat(),
                 "direction": signal,
@@ -418,8 +435,9 @@ def selftest() -> int:
     wild = [100.0 * (1.004 if i % 2 else 0.996) for i in range(80)]
     assert vol_scale(calm) == 1.0, vol_scale(calm)
     assert vol_scale(wild) < 0.6, vol_scale(wild)
-    assert fmt_qty(0.0666666) == "0.066667"
-    assert fmt_qty(2.0) == "2"
+    assert fmt_qty(0.1219512, "BTC-PERP.HYPERLIQUID") == "0.12195"
+    assert fmt_qty(3.8095238, "ETH-PERP.HYPERLIQUID") == "3.8095"
+    assert fmt_qty(2.0, "ETH-PERP.HYPERLIQUID") == "2"
     print("selftest ok: EMA momentum longs rises, shorts falls, "
           "flat/thin series stay out")
     return 0

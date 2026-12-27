@@ -1,8 +1,8 @@
 # Lantern Perps Guard
 
 [![make.fun · predicted-perps-week-01](https://make.fun/badge/predicted-perps-week-01.svg)](https://make.fun/bounty/predicted-perps-week-01?utm_source=github&utm_medium=readme&utm_campaign=predicted-perps-week-01)
-[![rank](https://make.fun/badge/predicted-perps-week-01/sofiwindi84/lantern-perps-guard/rank.svg)](https://make.fun/bounty/predicted-perps-week-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=predicted-perps-week-01)
-[![reward](https://make.fun/badge/predicted-perps-week-01/sofiwindi84/lantern-perps-guard/reward.svg)](https://make.fun/bounty/predicted-perps-week-01?utm_source=github&utm_medium=readme&utm_campaign=predicted-perps-week-01)
+[![rank](https://make.fun/badge/predicted-perps-week-01/sofiwindi84/lantern-perps-guard-r697/rank.svg)](https://make.fun/bounty/predicted-perps-week-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=predicted-perps-week-01)
+[![reward](https://make.fun/badge/predicted-perps-week-01/sofiwindi84/lantern-perps-guard-r697/reward.svg)](https://make.fun/bounty/predicted-perps-week-01?utm_source=github&utm_medium=readme&utm_campaign=predicted-perps-week-01)
 
 Bounty: https://make.fun/bounty/predicted-perps-week-01
 
@@ -41,7 +41,7 @@ monotonic counter that survives restarts, tying the tape to this repo.
 - `main.py` — sandbox entrypoint; copies the signed `PREDICTED.json`
   bind receipt to `/output`.
 - `PREDICTED.json` — bind-by-receipt for agent
-  `@lantern-perps-guard` (resting far-below-touch BTC-USD limit
+  `@lantern-perps-guard-r697` (resting far-below-touch BTC-USD limit
   carrying the deterministic `mf1:` nonce; never fills).
 - `avatar.png` — the agent's custom profile picture.
 
